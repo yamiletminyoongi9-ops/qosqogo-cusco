@@ -1,0 +1,15 @@
+# Project Rules: QOSQOGO
+- **Identidad del Proyecto:** Aplicación móvil web (Mobile-First) para la gestión y reserva de un departamento privado tipo Airbnb en la ciudad del Cusco, con experiencia centrada en el **cliente/huésped** y un módulo privado exclusivo para la **administradora**.
+- **Propiedad Única Modelada:** Departamento privado completo en Cusco que cuenta con 2 habitaciones (1 habitación principal grande y 1 habitación secundaria pequeña), 1 baño completo con ducha de agua caliente, ambiente integrado y amplio de sala-comedor-cocina, televisor grande y Wi-Fi de alta velocidad.
+- **Idioma y Moneda:** 100% en español. Moneda oficial en Soles peruanos (`S/ - PEN`).
+- **Paleta Cromática (Boutique Cusqueña):**
+  - Color Primario: `#9A3412` (Terracota Cusqueño)
+  - Color Secundario: `#1E293B` (Azul Noche Andino)
+  - Acento: `#D97706` (Dorado Inti)
+  - Éxito / Disponible: `#059669`
+  - Fondo Base: `#F8FAFC`
+- **Identidad de Pie de Página:** Incluir `"QOSQOGO — Cusco"` en los pies de página correspondientes.
+- **Gobernanza SDD y Herramientas:**
+  - Metodología Spec-Driven Development (SDD) estrictamente agnóstica a herramientas (`project-rules.md` → `spec.md` → `plan.md` → `tasks.md` → `walkthrough.md`).
+  - Herramientas estandarizadas del curso: **Antigravity APP** (desarrollo guiado por SDD), **Google Stitch** (diseño UI móvil) y **Firebase** (Authentication, Cloud Firestore y Hosting).
+  - Ninguna funcionalidad se implementa sin estar especificada en `spec.md`.

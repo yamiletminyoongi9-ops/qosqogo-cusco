@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+        getUserRole() == 'admin';
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Colección usuarios/{uid}
+    // Cada usuario lee su perfil; todo nuevo registro es rol == "cliente".
+    // Solo la administradora (rol == "admin") puede leer todos los perfiles o cambiar roles.
+    match /usuarios/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.rol == 'cliente';
+      allow update: if isAdmin() || (
+        isOwner(uid) &&
+        request.resource.data.rol == resource.data.rol &&
+        request.resource.data.uid == resource.data.uid
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Colección departamento/{docId} (propiedad única en Cusco: cusco-principal)
+    // a) Cualquier usuario autenticado puede leer los datos del departamento en Cusco.
+    // c) Solo el usuario con rol == "admin" en usuarios/{uid} puede modificar datos o tarifa.
+    match /departamento/{docId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Colección reservas/{reservaId}
+    // b) Cada cliente solo puede crear reservas con su uidCliente y leer únicamente sus propias reservas.
+    // c) Solo el usuario con rol == "admin" en usuarios/{uid} puede leer/editar todas las reservas.
+    match /reservas/{reservaId} {
+      allow read: if isAdmin() || (
+        isAuthenticated() && resource.data.uidCliente == request.auth.uid
+      );
+      allow create: if isAuthenticated() &&
+        request.resource.data.uidCliente == request.auth.uid &&
+        request.resource.data.estado == 'Pendiente' &&
+        request.resource.data.noches is number &&
+        request.resource.data.noches > 0 &&
+        request.resource.data.totalSoles is number &&
+        request.resource.data.totalSoles > 0;
+      allow update, delete: if isAdmin();
+    }
+  }
+}
